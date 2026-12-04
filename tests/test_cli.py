@@ -37,6 +37,20 @@ class FinishCliTest(unittest.TestCase):
         self.run_cli("add", "x")
         self.assertNotIn("読了", self.run_cli("list"))
 
+    def test_list_finished_only(self):
+        self.run_cli("add", "読んだ", "--finished", "2026-12-01")
+        self.run_cli("add", "まだ")
+        out = self.run_cli("list", "--finished")
+        self.assertIn("読んだ", out)
+        self.assertNotIn("まだ", out)
+
+    def test_list_without_flag_shows_all(self):
+        self.run_cli("add", "読んだ", "--finished", "2026-12-01")
+        self.run_cli("add", "まだ")
+        out = self.run_cli("list")
+        self.assertIn("読んだ", out)
+        self.assertIn("まだ", out)
+
     def test_finish_defaults_to_today(self):
         self.run_cli("add", "x")
         self.run_cli("finish", "x")

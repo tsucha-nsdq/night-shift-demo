@@ -23,7 +23,8 @@ def main(argv=None) -> None:
     a.add_argument("--author", default="")
     a.add_argument("--rating", type=int, default=0)
     a.add_argument("--finished", type=_day, default="", help="読み終えた日（YYYY-MM-DD）")
-    sub.add_parser("list", help="一覧を出す")
+    l = sub.add_parser("list", help="一覧を出す")
+    l.add_argument("--finished", action="store_true", help="読み終えた本だけ出す")
     d = sub.add_parser("delete", help="本を消す（タイトルが一致するものを全部）")
     d.add_argument("title")
     f = sub.add_parser("finish", help="読み終えた日を記録する（タイトルが一致するものを全部）")
@@ -37,6 +38,8 @@ def main(argv=None) -> None:
         print(f"足した：{args.title}")
     elif args.cmd == "list":
         for b in store.load():
+            if args.finished and not b.finished:
+                continue
             stars = "★" * b.rating + "☆" * (5 - b.rating)
             done = f"  読了 {b.finished}" if b.finished else ""
             print(f"{stars}  {b.title}  {b.author}{done}")
